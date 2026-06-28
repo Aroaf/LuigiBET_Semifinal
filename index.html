@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mundial 2026 – Fixture y Tabla</title>
+  <style>
+    /* ========== ESQUEMA DE COLORES ORIGINAL ========== */
+    :root {
+      --fondo-cielo: #dff3ff;
+      --fondo-cancha: #0f7a46;
+      --fondo-cancha-2: #0c663a;
+      --tarjeta: #ffffff;
+      --texto: #0f172a;
+      --texto-sec: #334155;
+      --borde: #cbd5e1;
+      --linea: #e2e8f0;
+      --acento: #caa64b;
+      --acento-2: #0047ab;
+      --sombra: 0 16px 32px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--texto);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(255, 255, 255, 0.25), transparent 22%),
+        radial-gradient(circle at 85% 12%, rgba(255, 255, 255, 0.18), transparent 20%),
+        repeating-linear-gradient(0deg,
+          rgba(255, 255, 255, 0.07) 0px,
+          rgba(255, 255, 255, 0.07) 3px,
+          transparent 3px,
+          transparent 38px),
+        linear-gradient(180deg, var(--fondo-cielo) 0%, #96d9ff 26%, var(--fondo-cancha) 26%, var(--fondo-cancha-2) 100%);
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .contenedor {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 15px 30px;
+    }
+
+    .cabecera {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 70%, #fef3c7 100%);
+      border: 1px solid #ffffff;
+      border-radius: 16px;
+      padding: 22px 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--sombra);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cabecera::after {
+      content: '';
+      position: absolute;
+      right: -30px;
+      top: -34px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(202, 166, 75, 0.35), rgba(202, 166, 75, 0.03));
+      pointer-events: none;
+    }
+
+    .cabecera h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      letter-spacing: 0.5px;
+    }
+
+    .cabecera .subtitulo {
+      margin: 0;
+      color: var(--texto-sec);
+      font-size: 1.05rem;
+    }
+
+    .cabecera .accion {
+      margin-top: 12px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-recargar {
+      border: 1px solid var(--borde);
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-recargar:hover {
+      background: #f1f5f9;
+    }
+
+    /* ===== BLOQUES GENERALES ===== */
+    .bloque {
+      background: var(--tarjeta);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      box-shadow: var(--sombra);
+    }
+    .bloque h2 {
+      margin: 0 0 10px;
+      color: #0b3a8f;
+      font-size: 1.1rem;
+    }
+
+    .bloque-colapsable {
+      padding: 0;
+      overflow: hidden;
+    }
+    .bloque-colapsable > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0b3a8f;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .bloque-colapsable > summary::-webkit-details-marker {
+      display: none;
+    }
+    .bloque-colapsable > summary::after {
+      content: 'Mostrar';
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .bloque-colapsable[open] > summary::after {
+      content: 'Ocultar';
+      background: #c7d2fe;
+    }
+    .bloque-colapsable[open] > summary {
+      border-bottom: 1px solid var(--linea);
+    }
+    .bloque-colapsable .bloque-contenido {
+      padding: 16px;
+    }
+
+    /* ===== BRACKET ===== */
+    .bracket {
+      display: flex;
+      gap: 24px;
+      padding: 10px 0;
+      justify-content: flex-start;
+      align-items: stretch;
+      overflow-x: auto;
+    }
+
+    .ronda {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      flex: 0 0 auto;
+      gap: 6px;
+    }
+
+    .ronda-titulo {
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-align: center;
+      color: #0b3a8f;
+      background: #e0ecff;
+      padding: 4px 6px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .partido {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 4px 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: background 0.1s;
+      width: 100%;
+      min-height: 40px;
+    }
+
+    .partido:hover {
+      background: #f0fdf4;
+    }
+
+    .partido-header {
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.2px;
+      margin-bottom: 1px;
+    }
+
+    .equipo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1px 0;
+      line-height: 1.3;
+    }
+
+    .equipo-nombre {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .equipo-nombre img {
+      width: 18px;
+      height: 12px;
+      border-radius: 2px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+      object-fit: cover;
+      background-color: #f8fafc;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    .equipo-nombre.ganador {
+      font-weight: 700;
+      color: #0f7a46;
+    }
+
+    .equipo-resultado {
+      font-weight: 600;
+      background: #e2e8f0;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      min-width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .equipo-resultado.ganador {
+      background: #0f7a46;
+      color: #ffffff;
+    }
+
+    .partido-sin-definir {
+      opacity: 0.4;
+      justify-content: center;
+      align-items: center;
+      color: #94a3b8;
+      min-height: 40px;
+      display: flex;
+    }
+
+    @media (max-width: 1000px) {
+      .bracket {
+        gap: 12px;
+      }
+      .equipo-nombre img {
+        width: 14px;
+        height: 10px;
+      }
+      .equipo-resultado {
+        font-size: 0.6rem;
+        min-width: 16px;
+        padding: 0 4px;
+      }
+      .partido-header {
+        font-size: 0.5rem;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .bracket {
+        gap: 8px;
+      }
+      .equipo-nombre img {
+        width: 12px;
+        height: 8px;
+      }
+      .equipo-resultado {
+        font-size: 0.5rem;
+        min-width: 14px;
+        padding: 0 2px;
+      }
+      .partido-header {
+        font-size: 0.45rem;
+      }
+      .partido {
+        padding: 2px 4px;
+        min-height: 30px;
+      }
+    }
+
+    /* ===== TABLA DE POSICIONES ===== */
+    .tabla-posiciones {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #1f2937;
+    }
+    .tabla-posiciones th,
+    .tabla-posiciones td {
+      border: 1px solid #1f2937;
+      text-align: center;
+      font-weight: 700;
+      padding: 8px;
+    }
+    .tabla-posiciones th {
+      background: #f3f4f6;
+      color: #111827;
+      font-style: italic;
+    }
+    .tabla-posiciones td.col-participante {
+      text-align: left;
+      font-weight: 800;
+    }
+    .posicion-celda {
+      color: #111827;
+      width: 48px;
+    }
+    .posicion-celda.clasifica {
+      background: #39d353;
+    }
+    .posicion-celda.descalifica {
+      background: #ff4d4f;
+      color: #ffffff;
+    }
+    .posicion-celda.honorifico {
+      background: #facc15;
+      color: #111827;
+    }
+    .leyenda-puntajes {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .leyenda-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .leyenda-color {
+      width: 14px;
+      height: 14px;
+      border: 1px solid #111827;
+      display: inline-block;
+    }
+
+    /* ===== USUARIO ACTUAL ===== */
+    .usuario-actual {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-top: 10px;
+      font-size: 14px;
+      background-color: #e9ecef;
+      padding: 5px 15px;
+      border-radius: 30px;
+      width: fit-content;
+    }
+    .usuario-actual .btn-cambiar {
+      background: none;
+      border: none;
+      color: #0047ab;
+      cursor: pointer;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+    .usuario-actual .btn-cambiar:hover {
+      color: #002d6b;
+    }
+    .usuario-actual .visitas {
+      font-weight: 600;
+      color: #0f7a46;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      backdrop-filter: blur(3px);
+    }
+    .modal-content {
+      background: #fff;
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3);
+    }
+    .modal-content h2 {
+      margin-top: 0;
+      color: #0b3a8f;
+    }
+    .modal-content p {
+      color: var(--texto-sec);
+      margin-bottom: 15px;
+    }
+    .modal-content select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      margin-bottom: 20px;
+      background: white;
+    }
+    .modal-content select:focus {
+      outline: 2px solid rgba(0, 71, 171, 0.2);
+      border-color: var(--acento-2);
+    }
+    .modal-content .btn-ingresar {
+      background: linear-gradient(135deg, #0f7a46, #0c663a);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+    }
+    .modal-content .btn-ingresar:hover {
+      filter: brightness(1.06);
+    }
+    .modal-content .nota {
+      font-size: 12px;
+      color: #666;
+      margin-top: 20px;
+    }
+
+    /* ===== SECCIÓN RECLAMOS ===== */
+    .seccion-reclamos {
+      text-align: center;
+      margin: 50px 0 30px;
+      padding: 20px;
+      border-top: 2px solid #e2e8f0;
+    }
+    .seccion-reclamos h2 {
+      color: var(--texto);
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+    .seccion-reclamos p {
+      color: var(--texto-sec);
+      margin-bottom: 20px;
+    }
+    .seccion-reclamos .btn-reclamo {
+      display: inline-block;
+      background-color: var(--acento-2);
+      color: white;
+      padding: 12px 25px;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    .seccion-reclamos .btn-reclamo:hover {
+      background-color: #003380;
+    }
+
+    .pie {
+      font-size: 12px;
+      color: #e2e8f0;
+      text-align: right;
+      margin: 20px 0 0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .pie strong {
+      color: #ffffff;
+    }
+
+    @media (max-width: 700px) {
+      .tabla-posiciones {
+        font-size: 0.8rem;
+      }
+      .tabla-posiciones th,
+      .tabla-posiciones td {
+        padding: 6px 8px;
+      }
+      .usuario-actual {
+        font-size: 12px;
+        padding: 4px 12px;
+      }
+      .seccion-reclamos h2 {
+        font-size: 1.2rem;
+      }
+      .filtros {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    /* Filtros y tabla de apuestas */
+    .filtros {
+      display: grid;
+      grid-template-columns: 1.2fr 1.1fr 1.3fr auto;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .filtros input, .filtros select, .filtros button {
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .filtros input:focus, .filtros select:focus {
+      outline: 2px solid rgba(0, 71, 171, 0.2);
+      border-color: var(--acento-2);
+    }
+    .filtros button {
+      background: linear-gradient(135deg, #0f7a46, #0c663a);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .filtros button:hover {
+      filter: brightness(1.06);
+    }
+
+    .tabla {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .tabla th, .tabla td {
+      border: 1px solid var(--linea);
+      padding: 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .tabla th {
+      background: linear-gradient(180deg, #e0ecff 0%, #d7e6ff 100%);
+      color: #0a2f72;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tabla tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .tabla tbody tr:hover {
+      background: #ecfdf5;
+    }
+    .tabla th.orden-activo::after {
+      content: ' ▲';
+      font-size: 0.78em;
+      vertical-align: middle;
+    }
+    .tabla th.orden-activo.orden-desc::after {
+      content: ' ▼';
+    }
+
+    .estado {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #3f4d63;
+      font-weight: 600;
+    }
+    .estado.error {
+      color: #991b1b;
+    }
+    .estado.exito {
+      color: #166534;
+    }
+
+    .estado-carga {
+      font-size: 0.9rem;
+      color: var(--texto-sec);
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    .estado-carga.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .estado-carga.exito {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+  </style>
+</head>
+<body>
+<div class="contenedor">
+
+  <header class="cabecera">
+    <h1>🏆 Mundial de Fútbol 2026</h1>
+    <p class="subtitulo">Fixture y tabla de posiciones en vivo</p>
+    <div class="accion">
+      <button class="btn-recargar" id="btnRecargar">🔄 Recargar datos</button>
+    </div>
+    <div id="usuarioContainer"></div>
+  </header>
+
+  <!-- ===== BLOQUE "EN VIVO AHORA" ===== -->
+  <div class='bloque' id='bloque-en-vivo' style='margin-bottom: 16px;'>
+    <h2>⚽ En vivo ahora</h2>
+    <div id='widget-en-vivo'><p style='color:#64748b; font-size:13px;'>Cargando...</p></div>
+  </div>
+
+  <!-- ===== TABLA DE POSICIONES (SIEMPRE VISIBLE) ===== -->
+  <div class='bloque' id='bloque-tabla'>
+    <h2>🏅 Tabla de Posiciones (Top 11)</h2>
+    <div id="estadoCargaTabla" class="estado-carga">Cargando datos desde Google Sheets...</div>
+    <div id="tablaContainer"></div>
+  </div>
+
+  <!-- ===== CUADRO DEL TORNEO (COLAPSABLE) ===== -->
+  <details class='bloque bloque-colapsable' id='bloqueFixture'>
+    <summary>📋 Cuadro del torneo (Eliminación directa)</summary>
+    <div class='bloque-contenido'>
+      <div id="estadoCargaFixture" class="estado-carga">Cargando datos desde la API...</div>
+      <div id="bracketContainer" class="bracket"></div>
+    </div>
+  </details>
+
+  <!-- ===== DETALLE COMPLETO DE APUESTAS (COLAPSABLE) ===== -->
+  <details class='bloque bloque-colapsable' id='bloqueDetalleApuestas'>
+    <summary>Detalle completo de apuestas 🤑</summary>
+    <div class='bloque-contenido'>
+      <div class='filtros'>
+        <input id='filtroTextoApuestas' type='text' placeholder='Buscar texto en la tabla'>
+        <select id='filtroParticipanteApuestas'>
+          <option value='todos'>Todos los participantes</option>
+        </select>
+        <select id='filtroRondaApuestas'>
+          <option value='todos'>Todas las rondas</option>
+        </select>
+        <select id='filtroPartidoApuestas'>
+          <option value='todos'>Todos los partidos</option>
+        </select>
+        <button id='limpiarFiltrosApuestas' type='button'>Limpiar</button>
+      </div>
+      <div class='estado' id='estadoFiltradoApuestas'></div>
+      <div id='tablaApuestasContainer'></div>
+    </div>
+  </details>
+
+  <!-- SECCIÓN RECLAMOS -->
+  <section class="seccion-reclamos">
+    <h2>¿Tienes algún reclamo?</h2>
+    <p></p>
+    <a href="https://www.fifa.com/es/contact" target="_blank" class="btn-reclamo">Ir</a>
+  </section>
+
+  <p class="pie"><strong>Aroa</strong></p>
+  <p class="pie">Powered by <strong>LuigiBET (c)</strong></p>
+</div>
+
+<script>
+  (function() {
+    // ================================================================
+    // 1. SISTEMA DE USUARIO Y VISITAS
+    // ================================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-XI-wqSxdXUhDbRw0mGI_7vA29pfB92PY1KhqsyFFTmydCBQWY39ccQzo_6xWtbVTwg/exec';
+    const STORAGE_KEY = 'usuario_actual_polla_mundial';
+
+    const LISTA_PARTICIPANTES = [
+      'Invitado',
+      'Ariel', 'Camilo', 'Carito', 'Claudio Padilla', 'Daniela',
+      'Diego Toledo', 'Felipe Bustos', 'Felipe HD', 'Grace', 'Karen Garrido',
+      'Lando', 'Leo', 'Marcelitocuerdas', 'Marrosquino', 'María Isabel',
+      'Miry', 'Pablo Meliqueo', 'Papasote ALV', 'Rocio', 'Rodrigo Arriaza',
+      'Sergio Luigi', 'Stuart'
+    ];
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+
+    async function registrarVisita(participante) {
+      if (!participante) return;
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ participante: participante })
+        });
+        console.log(`✅ Visita registrada para: ${participante}`);
+      } catch (err) {
+        console.error('❌ Error al registrar visita:', err);
+      }
+    }
+
+    async function obtenerVisitas(participante) {
+      if (!participante) return 0;
+      try {
+        const url = `${SCRIPT_URL}?participante=${encodeURIComponent(participante)}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        return data.visitas || 0;
+      } catch (err) {
+        console.error('Error al obtener visitas:', err);
+        return 0;
+      }
+    }
+
+    function mostrarUsuarioActual(nombre) {
+      const container = document.getElementById('usuarioContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      if (!nombre) return;
+
+      const div = document.createElement('div');
+      div.className = 'usuario-actual';
+      div.innerHTML = `
+        <span>👤 <strong>${escapeHtml(nombre)}</strong></span>
+        <span class="visitas">👁️ Visitas: <span id="contadorValor">--</span></span>
+        <button class="btn-cambiar" id="btnCambiarUsuario">Cambiar usuario</button>
+      `;
+      container.appendChild(div);
+
+      obtenerVisitas(nombre).then(visitas => {
+        const span = document.getElementById('contadorValor');
+        if (span) span.textContent = visitas;
+      });
+
+      document.getElementById('btnCambiarUsuario')?.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        mostrarModal();
+        container.innerHTML = '';
+      });
+    }
+
+    function mostrarModal() {
+      if (document.getElementById('modalLogin')) return;
+
+      const modal = document.createElement('div');
+      modal.id = 'modalLogin';
+      modal.className = 'modal-overlay';
+
+      modal.innerHTML = `
+        <div class="modal-content">
+          <h2>👋 Bienvenido a LuigiBET 2026</h2>
+          <p>Selecciona tu nombre para continuar:</p>
+          <select id="selectUsuario">
+            <option value="">-- Elige tu usuario --</option>
+            ${LISTA_PARTICIPANTES.map(p => `<option value="${p.replace(/"/g, '&quot;')}">${p}</option>`).join('')}
+          </select>
+          <button class="btn-ingresar" id="btnConfirmarUsuario">Ingresar</button>
+          <p class="nota">* Tus apuestas se mantendrán asociadas a este nombre.</p>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const btnConfirmar = document.getElementById('btnConfirmarUsuario');
+      const selectUsuario = document.getElementById('selectUsuario');
+
+      const seleccionar = async () => {
+        const nombre = selectUsuario.value;
+        if (nombre) {
+          localStorage.setItem(STORAGE_KEY, nombre);
+          await registrarVisita(nombre);
+          modal.remove();
+          mostrarUsuarioActual(nombre);
+        } else {
+          alert('Por favor selecciona un participante.');
+        }
+      };
+
+      btnConfirmar.addEventListener('click', seleccionar);
+      selectUsuario.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') seleccionar();
+      });
+    }
+
+    function iniciarSistemaUsuario() {
+      const usuarioGuardado = localStorage.getItem(STORAGE_KEY);
+      if (usuarioGuardado && LISTA_PARTICIPANTES.includes(usuarioGuardado)) {
+        mostrarUsuarioActual(usuarioGuardado);
+        registrarVisita(usuarioGuardado);
+      } else {
+        if (usuarioGuardado) localStorage.removeItem(STORAGE_KEY);
+        mostrarModal();
+      }
+    }
+
+    // ================================================================
+    // 2. TRADUCCIONES Y BANDERAS
+    // ================================================================
+    const traducciones = {
+      "Mexico": "México", "South Korea": "Corea del Sur", "Korea Republic": "Corea del Sur",
+      "Czech Republic": "Chequia", "Czechia": "Chequia", "South Africa": "Sudáfrica",
+      "Canada": "Canadá", "Qatar": "Catar", "Switzerland": "Suiza",
+      "Bosnia and Herzegovina": "Bosnia H.", "Bosnia": "Bosnia H.",
+      "Brazil": "Brasil", "Haiti": "Haití", "Scotland": "Escocia",
+      "Morocco": "Marruecos", "United States": "Estados Unidos", "USA": "Estados Unidos",
+      "Australia": "Australia", "Turkey": "Turquía", "Paraguay": "Paraguay",
+      "Germany": "Alemania", "Ivory Coast": "Costa de Marfil", "Côte d'Ivoire": "Costa de Marfil",
+      "Ecuador": "Ecuador", "Curaçao": "Curazao", "Netherlands": "Países Bajos",
+      "Sweden": "Suecia", "Tunisia": "Túnez", "Japan": "Japón",
+      "Iran": "Irán", "Belgium": "Bélgica", "New Zealand": "Nueva Zelanda",
+      "Egypt": "Egipto", "Saudi Arabia": "Arabia Saudita", "Spain": "España",
+      "Uruguay": "Uruguay", "Cape Verde": "Cabo Verde", "Iraq": "Irak",
+      "France": "Francia", "Norway": "Noruega", "Senegal": "Senegal",
+      "Austria": "Austria", "Argentina": "Argentina", "Jordan": "Jordania",
+      "Algeria": "Argelia", "Uzbekistan": "Uzbekistán", "Portugal": "Portugal",
+      "Colombia": "Colombia", "Congo DR": "R.D. del Congo",
+      "Democratic Republic of the Congo": "R.D. del Congo",
+      "Ghana": "Ghana", "England": "Inglaterra", "Panama": "Panamá",
+      "Croatia": "Croacia"
+    };
+
+    const BANDERAS = {
+      "México": "mx", "Sudáfrica": "za", "Corea del Sur": "kr", "Chequia": "cz",
+      "Canadá": "ca", "Bosnia H.": "ba", "Catar": "qa", "Suiza": "ch",
+      "Brasil": "br", "Marruecos": "ma", "Haití": "ht", "Escocia": "gb-sct",
+      "Estados Unidos": "us", "Paraguay": "py", "Australia": "au", "Turquía": "tr",
+      "Alemania": "de", "Curazao": "cw", "Costa de Marfil": "ci", "Ecuador": "ec",
+      "Países Bajos": "nl", "Japón": "jp", "Suecia": "se", "Túnez": "tn",
+      "Irán": "ir", "Nueva Zelanda": "nz", "Bélgica": "be", "Egipto": "eg",
+      "Arabia Saudita": "sa", "Uruguay": "uy", "España": "es", "Cabo Verde": "cv",
+      "Irak": "iq", "Noruega": "no", "Francia": "fr", "Senegal": "sn",
+      "Austria": "at", "Jordania": "jo", "Argentina": "ar", "Argelia": "dz",
+      "Uzbekistán": "uz", "Colombia": "co", "Portugal": "pt", "R.D. del Congo": "cd",
+      "Ghana": "gh", "Panamá": "pa", "Inglaterra": "gb-eng", "Croacia": "hr"
+    };
+
+    function obtenerHtmlConBandera(nombrePais) {
+      if (!nombrePais) return '';
+      const paisLimpio = nombrePais.trim();
+      const codigo = BANDERAS[paisLimpio];
+      if (codigo) {
+        return `<img src="https://flagcdn.com/16x12/${codigo}.png" style="vertical-align: middle; margin-right: 8px; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.2);" alt="Bandera de ${paisLimpio}" onerror="this.style.display='none'">`;
+      }
+      return '';
+    }
+
+    // ================================================================
+    // 3. FUNCIONES PARA EL FIXTURE
+    // ================================================================
+    const API_URL = "https://worldcup26.ir/get/games";
+
+    async function obtenerDatosAPI() {
+      try {
+        const respuesta = await fetch(API_URL, { cache: 'no-store', headers: { 'Accept': 'application/json' } });
+        if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status} - ${respuesta.statusText}`);
+        const data = await respuesta.json();
+        return data.games || [];
+      } catch (error) {
+        console.error("Error al obtener datos de la API:", error);
+        throw new Error("No se pudieron obtener los datos de la API: " + error.message);
+      }
+    }
+
+    function organizarPartidos(todos) {
+      const tiposKnockout = ['r32', 'r16', 'qf'];
+      const knockouts = todos.filter(p => tiposKnockout.includes(p.type));
+      const porTipo = {};
+      knockouts.forEach(p => {
+        if (!porTipo[p.type]) porTipo[p.type] = [];
+        porTipo[p.type].push(p);
+      });
+      const ordenTipos = ['r32', 'r16', 'qf'];
+      const resultado = {};
+      ordenTipos.forEach(tipo => {
+        if (porTipo[tipo]) {
+          porTipo[tipo].sort((a, b) => Number(a.id) - Number(b.id));
+          resultado[tipo] = porTipo[tipo];
+        } else {
+          resultado[tipo] = [];
+        }
+      });
+      return resultado;
+    }
+
+    function renderizarBracket(partidosPorTipo) {
+      const container = document.getElementById('bracketContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const titulos = { 'r32': '16avos', 'r16': 'Octavos', 'qf': 'Cuartos' };
+      const tipos = ['r32', 'r16', 'qf'];
+
+      tipos.forEach((tipo) => {
+        const partidos = partidosPorTipo[tipo] || [];
+        const columna = document.createElement('div');
+        columna.className = 'ronda';
+        columna.dataset.tipo = tipo;
+
+        const titulo = document.createElement('div');
+        titulo.className = 'ronda-titulo';
+        titulo.textContent = titulos[tipo] || tipo.toUpperCase();
+        columna.appendChild(titulo);
+
+        if (partidos.length === 0) {
+          const vacio = document.createElement('div');
+          vacio.className = 'partido partido-sin-definir';
+          vacio.textContent = 'Sin definir';
+          columna.appendChild(vacio);
+          container.appendChild(columna);
+          return;
+        }
+
+        partidos.forEach(p => {
+          const div = document.createElement('div');
+          div.className = 'partido';
+
+          const localIng = p.home_team_name_en || p.home_team_label || 'TBD';
+          const visitaIng = p.away_team_name_en || p.away_team_label || 'TBD';
+          const local = traducciones[localIng] || localIng;
+          const visita = traducciones[visitaIng] || visitaIng;
+
+          const golesL = (p.home_score !== undefined && p.home_score !== null && p.home_score !== '') ? p.home_score : '–';
+          const golesV = (p.away_score !== undefined && p.away_score !== null && p.away_score !== '') ? p.away_score : '–';
+
+          let ganador = null;
+          if (p.finished === 'TRUE' || p.finished === true) {
+            const numL = Number(golesL);
+            const numV = Number(golesV);
+            if (!isNaN(numL) && !isNaN(numV) && numL !== numV) {
+              ganador = numL > numV ? 'local' : 'visita';
+            }
+          }
+
+          const esGanadorLocal = ganador === 'local';
+          const esGanadorVisita = ganador === 'visita';
+
+          const header = document.createElement('div');
+          header.className = 'partido-header';
+          header.textContent = `M${p.id}`;
+          div.appendChild(header);
+
+          const eqLocal = document.createElement('div');
+          eqLocal.className = 'equipo';
+          const nombreLocal = document.createElement('span');
+          nombreLocal.className = `equipo-nombre ${esGanadorLocal ? 'ganador' : ''}`;
+          const banderaHtmlLocal = obtenerHtmlConBandera(local);
+          nombreLocal.innerHTML = `${banderaHtmlLocal} ${local}`;
+          const resLocal = document.createElement('span');
+          resLocal.className = `equipo-resultado ${esGanadorLocal ? 'ganador' : ''}`;
+          resLocal.textContent = golesL;
+          eqLocal.appendChild(nombreLocal);
+          eqLocal.appendChild(resLocal);
+          div.appendChild(eqLocal);
+
+          const eqVisita = document.createElement('div');
+          eqVisita.className = 'equipo';
+          const nombreVisita = document.createElement('span');
+          nombreVisita.className = `equipo-nombre ${esGanadorVisita ? 'ganador' : ''}`;
+          const banderaHtmlVisita = obtenerHtmlConBandera(visita);
+          nombreVisita.innerHTML = `${banderaHtmlVisita} ${visita}`;
+          const resVisita = document.createElement('span');
+          resVisita.className = `equipo-resultado ${esGanadorVisita ? 'ganador' : ''}`;
+          resVisita.textContent = golesV;
+          eqVisita.appendChild(nombreVisita);
+          eqVisita.appendChild(resVisita);
+          div.appendChild(eqVisita);
+
+          columna.appendChild(div);
+        });
+
+        container.appendChild(columna);
+      });
+
+      function ajustarAnchos() {
+        const columnas = container.querySelectorAll('.ronda');
+        columnas.forEach(columna => {
+          const partidos = columna.querySelectorAll('.partido');
+          if (partidos.length === 0) return;
+          let maxPartidoWidth = 0;
+          partidos.forEach(p => {
+            const clonP = p.cloneNode(true);
+            clonP.style.position = 'absolute';
+            clonP.style.visibility = 'hidden';
+            clonP.style.width = 'auto';
+            clonP.style.maxWidth = 'none';
+            document.body.appendChild(clonP);
+            const anchoP = clonP.offsetWidth;
+            document.body.removeChild(clonP);
+            if (anchoP > maxPartidoWidth) maxPartidoWidth = anchoP;
+          });
+          if (maxPartidoWidth === 0) maxPartidoWidth = 160;
+          const anchoFinal = maxPartidoWidth + 16;
+          columna.style.minWidth = anchoFinal + 'px';
+          columna.style.maxWidth = anchoFinal + 'px';
+          partidos.forEach(p => {
+            p.style.width = '100%';
+          });
+        });
+      }
+      requestAnimationFrame(() => {
+        requestAnimationFrame(ajustarAnchos);
+      });
+    }
+
+    // ================================================================
+    // 4. FUNCIONES PARA LA TABLA DE POSICIONES
+    // ================================================================
+    const SHEET_ID = "1YQLmxRkQmPnFeADo07s5AfmrnqT_9G10tuATr4v07yM";
+    const SHEET_NAME = "Tabla dinámica 6";
+    const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+    async function obtenerDatosTabla() {
+      try {
+        const response = await fetch(SHEET_URL, { cache: 'no-store', headers: { 'Accept': 'text/csv, application/csv, text/plain' } });
+        if (!response.ok) throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+        const csvText = await response.text();
+        if (csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) {
+          throw new Error(`La hoja "${SHEET_NAME}" no es pública o no existe.`);
+        }
+        if (!csvText || csvText.trim() === '') throw new Error(`La hoja "${SHEET_NAME}" está vacía.`);
+        return csvText;
+      } catch (error) {
+        console.error("Error al obtener CSV:", error);
+        throw error;
+      }
+    }
+
+    function parseCSV(csv) {
+      const lines = [];
+      let currentLine = '';
+      let insideQuotes = false;
+      for (let i = 0; i < csv.length; i++) {
+        const char = csv[i];
+        if (char === '"') {
+          insideQuotes = !insideQuotes;
+        } else if (char === '\n' && !insideQuotes) {
+          lines.push(currentLine.trim());
+          currentLine = '';
+          continue;
+        }
+        currentLine += char;
+      }
+      if (currentLine.trim() !== '') lines.push(currentLine.trim());
+      if (lines.length < 2) return [];
+
+      function parseLine(line) {
+        const values = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const char = line[i];
+          if (char === '"') {
+            inQuotes = !inQuotes;
+          } else if (char === ',' && !inQuotes) {
+            values.push(current.trim());
+            current = '';
+          } else {
+            current += char;
+          }
+        }
+        values.push(current.trim());
+        return values;
+      }
+
+      const headerLine = lines[0];
+      const headers = parseLine(headerLine).map(h => h.replace(/^"|"$/g, '').trim());
+      const data = [];
+      for (let i = 1; i < lines.length; i++) {
+        const values = parseLine(lines[i]);
+        if (values.length < headers.length) {
+          while (values.length < headers.length) values.push('');
+        }
+        const row = {};
+        headers.forEach((h, idx) => {
+          row[h] = values[idx] ? values[idx].replace(/^"|"$/g, '').trim() : '';
+        });
+        data.push(row);
+      }
+      return data;
+    }
+
+    function ordenarParticipantes(data) {
+      if (!data || data.length === 0) return [];
+      const headers = Object.keys(data[0] || {});
+      const colParticipante = headers.find(h => /participante|nombre|jugador|participants/i.test(h)) || headers[0];
+      const colPuntos = headers.find(h => /puntos|puntaje|pts|points/i.test(h)) || headers[1];
+      const colAciertos = headers.find(h => /aciertos|aciert|hits/i.test(h)) || headers[2];
+      const colExactos = headers.find(h => /exactos|exact|precise/i.test(h)) || headers[3];
+      const colInscripcion = headers.find(h => /inscripcion|insc|order|registro/i.test(h)) || headers[4];
+
+      const participantes = data.map(row => {
+        const clean = (val) => {
+          if (typeof val === 'string') return val.replace(/^"|"$/g, '').trim();
+          return val;
+        };
+        const nombre = clean(row[colParticipante]);
+        if (!nombre || nombre === '' || nombre === 'Participantes') return null;
+        const puntos = parseFloat(clean(row[colPuntos]).replace(',', '.')) || 0;
+        const aciertos = parseFloat(clean(row[colAciertos]).replace(',', '.')) || 0;
+        const exactos = parseFloat(clean(row[colExactos]).replace(',', '.')) || 0;
+        const inscripcion = parseFloat(clean(row[colInscripcion]).replace(',', '.')) || 0;
+        return { nombre, puntos, aciertos, exactos, inscripcion };
+      }).filter(p => p !== null);
+
+      participantes.sort((a, b) => {
+        if (a.puntos !== b.puntos) return b.puntos - a.puntos;
+        if (a.aciertos !== b.aciertos) return b.aciertos - a.aciertos;
+        if (a.exactos !== b.exactos) return b.exactos - a.exactos;
+        return a.inscripcion - b.inscripcion;
+      });
+      return participantes.slice(0, 11);
+    }
+
+    function renderizarTabla(participantes) {
+      const container = document.getElementById('tablaContainer');
+      if (!container) return;
+      if (!participantes || participantes.length === 0) {
+        container.innerHTML = `<p style="padding: 20px; text-align: center; color: #64748b;">No se encontraron participantes en la hoja "${SHEET_NAME}".</p>`;
+        return;
+      }
+      let leyendaHtml = `
+        <div class="leyenda-puntajes">
+          <span class="leyenda-chip"><span class="leyenda-color" style="background:#39d353;"></span> Clasifica a la final 🏆</span>
+          <span class="leyenda-chip"><span class="leyenda-color" style="background:#ff4d4f;"></span> Descalificado 💀</span>
+        </div>
+      `;
+      let html = leyendaHtml;
+      html += `<table class="tabla-posiciones">
+        <thead><tr><th>#</th><th>Participantes</th><th>Puntos</th><th>Aciertos</th><th>Exactos</th><th>Puesto de clasificación</th></tr></thead>
+        <tbody>`;
+      participantes.forEach((p, index) => {
+        const pos = index + 1;
+        let clasePosicion = (pos <= 6) ? 'clasifica' : 'descalifica';
+        html += `<tr>
+          <td class="posicion-celda ${clasePosicion}">${pos}</td>
+          <td class="col-participante">${p.nombre}</td>
+          <td>${p.puntos}</td>
+          <td>${p.aciertos}</td>
+          <td>${p.exactos}</td>
+          <td>${p.inscripcion}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+    }
+
+    // ================================================================
+    // 5. WIDGET "EN VIVO AHORA"
+    // ================================================================
+    function obtenerPartidosEnVivo(todos) {
+      const vivos = todos.filter(p => {
+        const elapsed = p.time_elapsed || '';
+        return elapsed.toLowerCase() === 'live';
+      });
+      vivos.sort((a, b) => Number(a.id) - Number(b.id));
+      return vivos;
+    }
+
+    function renderWidgetEnVivo(partidos) {
+      const contenedor = document.getElementById('widget-en-vivo');
+      if (!contenedor) return;
+      const vivos = obtenerPartidosEnVivo(partidos);
+      if (vivos.length === 0) {
+        contenedor.innerHTML = '<p style="color:#64748b; font-size:13px; margin:0;">No hay partidos en vivo en este momento.</p>';
+        return;
+      }
+      function tarjetaPartido(p) {
+        const local = traducciones[p.home_team_name_en] || p.home_team_name_en || 'TBD';
+        const visita = traducciones[p.away_team_name_en] || p.away_team_name_en || 'TBD';
+        const golL = p.home_score !== undefined && p.home_score !== null ? p.home_score : '–';
+        const golV = p.away_score !== undefined && p.away_score !== null ? p.away_score : '–';
+        const color = "#0f7a46";
+        const fondo = "linear-gradient(135deg, #ecfdf5, #f0fdf4)";
+        const badge = '<span style="background:#0f7a46;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;">● EN VIVO</span>';
+        const banderaLocal = obtenerHtmlConBandera(local);
+        const banderaVisita = obtenerHtmlConBandera(visita);
+        return `
+          <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 12px; border: 2px solid ${color}; background: ${fondo}; font-family: 'Segoe UI', sans-serif; margin-bottom: 10px;">
+            <div style="text-align:right;"><span style="font-weight:700; font-size:15px; color:#0f172a;">${banderaLocal} ${local}</span></div>
+            <div style="text-align:center;">
+              <div style="font-size:28px; font-weight:800; color:${color}; letter-spacing:4px; line-height:1;">${golL} - ${golV}</div>
+              <div style="margin-top:5px;">${badge}</div>
+            </div>
+            <div style="text-align:left;"><span style="font-weight:700; font-size:15px; color:#0f172a;">${banderaVisita} ${visita}</span></div>
+          </div>`;
+      }
+      let html = '';
+      vivos.forEach(p => { html += tarjetaPartido(p); });
+      contenedor.innerHTML = html;
+    }
+
+    async function actualizarWidgetEnVivo() {
+      try {
+        const todos = await obtenerDatosAPI();
+        if (todos && todos.length > 0) renderWidgetEnVivo(todos);
+        else document.getElementById('widget-en-vivo').innerHTML = '<p style="color:#64748b; font-size:13px; margin:0;">No se encontraron partidos.</p>';
+      } catch (error) {
+        document.getElementById('widget-en-vivo').innerHTML = '<p style="color:#ef4444; font-size:13px; margin:0;">Error al cargar el marcador en vivo.</p>';
+        console.error('Error en actualizarWidgetEnVivo:', error);
+      }
+    }
+    setInterval(actualizarWidgetEnVivo, 30000);
+
+    // ================================================================
+    // 6. DETALLE DE APUESTAS DESDE HOJA "Apuestas_16avos"
+    // ================================================================
+    const SHEET_APUESTAS = "Apuestas_16avos";
+    const APUESTAS_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_APUESTAS)}`;
+
+    let datosApuestas = [];
+    let ordenApuestas = { columna: null, direccion: 'asc' };
+
+    // Definir las columnas que queremos mostrar y sus posibles nombres en la hoja
+    const columnasDeseadas = [
+      { nombre: 'Participante', posibles: ['participante', 'jugador', 'nombre'] },
+      { nombre: 'Ronda', posibles: ['ronda', 'round'] },
+      { nombre: 'Local', posibles: ['local', 'equipo local'] },
+      { nombre: 'Visita', posibles: ['visita', 'equipo visita'] },
+      { nombre: 'Goles Local', posibles: ['goles local', 'gol local', 'local.1'] },
+      { nombre: 'Goles Visita', posibles: ['goles visita', 'gol visita', 'visita.1'] },
+      { nombre: 'Multi', posibles: ['multi', 'multiplicador'] }
+    ];
+
+    function detectarColumnas(data) {
+      if (!data || data.length === 0) return {};
+      const headers = Object.keys(data[0]);
+      console.log('📋 Encabezados detectados en la hoja:', headers);
+      const mapeo = {};
+      columnasDeseadas.forEach(col => {
+        const encontrado = headers.find(h => 
+          col.posibles.some(p => h.toLowerCase().includes(p.toLowerCase()))
+        );
+        mapeo[col.nombre] = encontrado || null;
+      });
+      console.log('🔍 Mapeo de columnas:', mapeo);
+      return mapeo;
+    }
+
+    async function cargarApuestas() {
+      const container = document.getElementById('tablaApuestasContainer');
+      const estado = document.getElementById('estadoFiltradoApuestas');
+      if (!container) return;
+      container.innerHTML = '<p style="color:#64748b;">Cargando apuestas...</p>';
+      estado.textContent = '';
+      estado.className = 'estado';
+
+      try {
+        const response = await fetch(APUESTAS_URL, { cache: 'no-store', headers: { 'Accept': 'text/csv, application/csv, text/plain' } });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const csvText = await response.text();
+        if (csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) {
+          throw new Error(`La hoja "${SHEET_APUESTAS}" no es pública o no existe.`);
+        }
+        const data = parseCSV(csvText);
+        if (!data || data.length === 0) throw new Error('No se encontraron datos en la hoja.');
+        datosApuestas = data;
+        const mapeo = detectarColumnas(data);
+        window._mapeoApuestas = mapeo;
+        // Llenar filtros
+        llenarFiltros(data, mapeo);
+        renderizarTablaApuestas(data, null, mapeo);
+        estado.textContent = `✅ ${data.length} apuestas cargadas.`;
+        estado.className = 'estado exito';
+        configurarFiltrosApuestas();
+      } catch (error) {
+        container.innerHTML = `<p style="color:#ef4444;">Error al cargar apuestas: ${error.message}</p>`;
+        estado.textContent = `❌ Error: ${error.message}`;
+        estado.className = 'estado error';
+        console.error('Error en cargarApuestas:', error);
+      }
+    }
+
+    function llenarFiltros(data, mapeo) {
+      // Participantes
+      const colPart = mapeo['Participante'];
+      const participantes = [...new Set(data.map(row => row[colPart] || '').filter(Boolean))].sort();
+      const selectPart = document.getElementById('filtroParticipanteApuestas');
+      if (selectPart) {
+        selectPart.innerHTML = '<option value="todos">Todos los participantes</option>';
+        participantes.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.textContent = p;
+          selectPart.appendChild(opt);
+        });
+      }
+
+      // Rondas
+      const colRonda = mapeo['Ronda'];
+      const rondas = [...new Set(data.map(row => row[colRonda] || '').filter(Boolean))].sort();
+      const selectRonda = document.getElementById('filtroRondaApuestas');
+      if (selectRonda) {
+        selectRonda.innerHTML = '<option value="todos">Todas las rondas</option>';
+        rondas.forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r;
+          opt.textContent = r;
+          selectRonda.appendChild(opt);
+        });
+      }
+
+      // Partidos (Local - Visita)
+      const colLocal = mapeo['Local'];
+      const colVisita = mapeo['Visita'];
+      const partidos = [...new Set(data.map(row => {
+        const l = row[colLocal] || '';
+        const v = row[colVisita] || '';
+        return l && v ? `${l} - ${v}` : '';
+      }).filter(Boolean))].sort();
+      const selectPartido = document.getElementById('filtroPartidoApuestas');
+      if (selectPartido) {
+        selectPartido.innerHTML = '<option value="todos">Todos los partidos</option>';
+        partidos.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.textContent = p;
+          selectPartido.appendChild(opt);
+        });
+      }
+    }
+
+    function renderizarTablaApuestas(data, filtros, mapeo) {
+      const container = document.getElementById('tablaApuestasContainer');
+      if (!container) return;
+      if (!mapeo) mapeo = window._mapeoApuestas || detectarColumnas(data);
+
+      // Aplicar filtros
+      let datosFiltrados = data;
+      if (filtros) {
+        const texto = filtros.texto || '';
+        const participante = filtros.participante || 'todos';
+        const ronda = filtros.ronda || 'todos';
+        const partido = filtros.partido || 'todos';
+
+        const colPart = mapeo['Participante'];
+        const colRonda = mapeo['Ronda'];
+        const colLocal = mapeo['Local'];
+        const colVisita = mapeo['Visita'];
+
+        datosFiltrados = data.filter(row => {
+          const rowText = Object.values(row).join(' ').toLowerCase();
+          const coincideTexto = texto === '' || rowText.includes(texto.toLowerCase());
+          const coincideParticipante = participante === 'todos' || (row[colPart] || '') === participante;
+          const coincideRonda = ronda === 'todos' || (row[colRonda] || '') === ronda;
+          const partidoStr = `${row[colLocal] || ''} - ${row[colVisita] || ''}`;
+          const coincidePartido = partido === 'todos' || partidoStr === partido;
+          return coincideTexto && coincideParticipante && coincideRonda && coincidePartido;
+        });
+      }
+
+      // Ordenar
+      if (ordenApuestas.columna !== null) {
+        const col = ordenApuestas.columna;
+        const dir = ordenApuestas.direccion;
+        datosFiltrados.sort((a, b) => {
+          let va = a[col] || '';
+          let vb = b[col] || '';
+          const numA = parseFloat(va.replace(',', '.'));
+          const numB = parseFloat(vb.replace(',', '.'));
+          if (!isNaN(numA) && !isNaN(numB)) {
+            return dir === 'asc' ? numA - numB : numB - numA;
+          }
+          va = va.toString().toLowerCase();
+          vb = vb.toString().toLowerCase();
+          return dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        });
+      }
+
+      if (datosFiltrados.length === 0) {
+        container.innerHTML = '<p style="padding:20px; text-align:center; color:#64748b;">No hay apuestas que coincidan con los filtros.</p>';
+        return;
+      }
+
+      // Construir tabla
+      const columnasMostrar = columnasDeseadas.map(c => c.nombre);
+      let html = `<table class="tabla" id="tablaApuestasDinamica">
+        <thead><tr>`;
+      columnasMostrar.forEach(nombre => {
+        const real = mapeo[nombre];
+        const claseOrden = (ordenApuestas.columna === real) ? (ordenApuestas.direccion === 'asc' ? 'orden-activo' : 'orden-activo orden-desc') : '';
+        html += `<th data-col="${real}" class="${claseOrden}">${nombre}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      datosFiltrados.forEach(row => {
+        html += `<tr>`;
+        columnasMostrar.forEach(nombre => {
+          const real = mapeo[nombre];
+          let valor = row[real] || '';
+          if (nombre === 'Multi' && valor && !isNaN(parseFloat(valor))) {
+            valor = `X ${valor}`;
+          }
+          html += `<td>${escapeHtml(valor)}</td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+
+      const estado = document.getElementById('estadoFiltradoApuestas');
+      if (estado) {
+        estado.textContent = `Mostrando ${datosFiltrados.length} de ${data.length} apuestas`;
+        estado.className = 'estado';
+      }
+
+      // Eventos de ordenamiento
+      document.querySelectorAll('#tablaApuestasDinamica th').forEach(th => {
+        th.addEventListener('click', function() {
+          const col = this.dataset.col;
+          if (ordenApuestas.columna === col) {
+            ordenApuestas.direccion = ordenApuestas.direccion === 'asc' ? 'desc' : 'asc';
+          } else {
+            ordenApuestas.columna = col;
+            ordenApuestas.direccion = 'asc';
+          }
+          const filtrosActuales = obtenerFiltrosActuales();
+          renderizarTablaApuestas(datosApuestas, filtrosActuales, window._mapeoApuestas);
+        });
+      });
+    }
+
+    function obtenerFiltrosActuales() {
+      const texto = document.getElementById('filtroTextoApuestas')?.value || '';
+      const participante = document.getElementById('filtroParticipanteApuestas')?.value || 'todos';
+      const ronda = document.getElementById('filtroRondaApuestas')?.value || 'todos';
+      const partido = document.getElementById('filtroPartidoApuestas')?.value || 'todos';
+      return { texto, participante, ronda, partido };
+    }
+
+    function configurarFiltrosApuestas() {
+      const inputTexto = document.getElementById('filtroTextoApuestas');
+      const selectPart = document.getElementById('filtroParticipanteApuestas');
+      const selectRonda = document.getElementById('filtroRondaApuestas');
+      const selectPartido = document.getElementById('filtroPartidoApuestas');
+      const btnLimpiar = document.getElementById('limpiarFiltrosApuestas');
+
+      const aplicar = () => {
+        const filtros = obtenerFiltrosActuales();
+        renderizarTablaApuestas(datosApuestas, filtros, window._mapeoApuestas);
+      };
+
+      inputTexto?.addEventListener('input', aplicar);
+      selectPart?.addEventListener('change', aplicar);
+      selectRonda?.addEventListener('change', aplicar);
+      selectPartido?.addEventListener('change', aplicar);
+
+      btnLimpiar?.addEventListener('click', () => {
+        if (inputTexto) inputTexto.value = '';
+        if (selectPart) selectPart.value = 'todos';
+        if (selectRonda) selectRonda.value = 'todos';
+        if (selectPartido) selectPartido.value = 'todos';
+        ordenApuestas.columna = null;
+        ordenApuestas.direccion = 'asc';
+        aplicar();
+      });
+    }
+
+    // ================================================================
+    // 7. FLUJO PRINCIPAL
+    // ================================================================
+    async function cargarFixture() {
+      const estadoDiv = document.getElementById('estadoCargaFixture');
+      const container = document.getElementById('bracketContainer');
+      estadoDiv.textContent = '⏳ Cargando datos desde la API...';
+      estadoDiv.className = 'estado-carga';
+      container.innerHTML = '';
+
+      try {
+        const todos = await obtenerDatosAPI();
+        if (!todos || todos.length === 0) throw new Error('No se recibieron partidos de la API.');
+        const partidosPorTipo = organizarPartidos(todos);
+        const totalKnockouts = Object.values(partidosPorTipo).reduce((sum, arr) => sum + arr.length, 0);
+        estadoDiv.textContent = `✅ ${totalKnockouts} partidos de eliminación directa cargados (hasta cuartos).`;
+        estadoDiv.className = 'estado-carga exito';
+        renderizarBracket(partidosPorTipo);
+      } catch (error) {
+        estadoDiv.textContent = `❌ Error: ${error.message}`;
+        estadoDiv.className = 'estado-carga error';
+        container.innerHTML = `<div style="padding: 20px; text-align: center; color: #991b1b; background: #fee2e2; border-radius: 8px; border: 1px solid #fecaca;">
+          <p style="font-weight: bold; font-size: 1.1rem;">⚠️ No se pudieron cargar los datos</p>
+          <p style="margin-top: 8px;">${error.message}</p>
+          <p style="margin-top: 12px; font-size: 0.9rem; color: #64748b;">Verifica tu conexión o intenta más tarde.</p>
+          <button onclick="location.reload()" style="margin-top: 16px; border: 1px solid #991b1b; background: white; padding: 8px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">🔄 Intentar de nuevo</button>
+        </div>`;
+        console.error("Error en cargarFixture:", error);
+      }
+    }
+
+    async function cargarTabla() {
+      const estadoDiv = document.getElementById('estadoCargaTabla');
+      const container = document.getElementById('tablaContainer');
+      estadoDiv.textContent = `⏳ Cargando datos...`;
+      estadoDiv.className = 'estado-carga';
+      container.innerHTML = '';
+
+      try {
+        const csv = await obtenerDatosTabla();
+        const data = parseCSV(csv);
+        if (!data || data.length === 0) throw new Error(`No se encontraron datos.`);
+        const top11 = ordenarParticipantes(data);
+        estadoDiv.textContent = `✅ ${top11.length} participantes cargados.`;
+        estadoDiv.className = 'estado-carga exito';
+        renderizarTabla(top11);
+      } catch (error) {
+        estadoDiv.textContent = `❌ Error: ${error.message}`;
+        estadoDiv.className = 'estado-carga error';
+        container.innerHTML = `<div style="padding: 20px; text-align: center; color: #991b1b; background: #fee2e2; border-radius: 8px; border: 1px solid #fecaca;">
+          <p style="font-weight: bold; font-size: 1.1rem;">⚠️ No se pudo cargar la tabla</p>
+          <p style="margin-top: 8px;">${error.message}</p>
+          <p style="margin-top: 12px; font-size: 0.9rem; color: #64748b;">Verifica que la hoja con los datos sea pública.</p>
+        </div>`;
+        console.error("Error en cargarTabla:", error);
+      }
+    }
+
+    async function inicializarTodo() {
+      await Promise.all([cargarFixture(), cargarTabla()]);
+      await actualizarWidgetEnVivo();
+      await cargarApuestas();
+    }
+
+    // ================================================================
+    // 8. INICIO
+    // ================================================================
+    iniciarSistemaUsuario();
+    inicializarTodo();
+    document.getElementById('btnRecargar').addEventListener('click', inicializarTodo);
+
+  })();
+</script>
+</body>
+</html>
